@@ -1,0 +1,62 @@
+Chân GPIO 17 đen
+gnd nâu
+5V trắng
+test1: góc mở 180
+       góc đóng 60
+#include <ESP32Servo.h>
+
+Servo myServo;
+
+#define CLOSE_ANGLE 0
+#define OPEN_ANGLE 180
+
+String inputString = "";
+
+void setup() {
+
+  Serial.begin(115200);
+
+  myServo.attach(17);
+
+  Serial.println("Type open, close, or stop");
+
+}
+
+void loop() {
+
+  if (Serial.available()) {
+
+    inputString = Serial.readStringUntil('\n');
+
+    inputString.trim();
+
+    if (inputString == "open") {
+
+      myServo.attach(17);
+      myServo.write(OPEN_ANGLE);
+
+      Serial.println("Door OPEN");
+
+    }
+    else if (inputString == "close") {
+
+      myServo.attach(17);
+      myServo.write(CLOSE_ANGLE);
+
+      Serial.println("Door CLOSED");
+
+    }
+    else if (inputString == "stop") {
+
+      myServo.detach();
+
+      Serial.println("Servo STOPPED");
+
+    }
+    else {
+
+      Serial.println("Type: open, close, or stop");
+
+    }
+  }
+}
