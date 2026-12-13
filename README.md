@@ -12,6 +12,15 @@
 
 ---
 
+## 👥 Sinh viên thực hiện
+
+| STT | Họ và tên |
+|:-:|---|
+| 1 | Lại Đỗ Minh Quân |
+| 2 | Nguyễn Vũ Thanh |
+| 3 | Hồ Ấn Triệu |
+| 4 | Nguyễn Thị Thủy Tiên |
+
 ## 1. Kiến trúc hệ thống
 
 ```
@@ -209,6 +218,24 @@ Nạp `Test_ToanBo_Fixed`, mở `labview/GiaoDienThiGiacMayTinh.vi`, chọn came
 - Chuyển hết sang API LEDC của **core 3.x** (`ledcAttach`) và bật **watchdog** (`esp_task_wdt`).
 - Hiệu chuẩn MQ-2: làm nóng 24–48 h, tính Rs/R0, quy đổi ra ppm, đặt ngưỡng kép (cảnh báo / nguy hiểm). Dùng DHT22 hoặc SHT31 cho chính xác.
 - Đổi ENB của L298N khỏi GPIO12 (ví dụ sang GPIO25 hoặc GPIO32). Dùng mạch chuyển mức hoặc phân áp cho ECHO 5 V.
+
+## 🔐 Lỗ hổng còn tồn tại & hướng khắc phục (dành cho người tải về sử dụng)
+
+> Đánh giá tĩnh mã nguồn ngày 13/12/2026. Dự án phục vụ **học tập**, chưa được kiểm thử bảo mật để dùng trong môi trường thật. Nếu tải về sử dụng, hãy đọc bảng dưới và khắc phục các mục 🔴 trước khi triển khai.
+
+| # | Lỗ hổng | Vị trí | Mức | Rủi ro | Cách khắc phục |
+|:-:|---|---|:-:|---|---|
+| 1 | Cửa mở cho **bất kỳ khuôn mặt nào**, kể cả ảnh chụp | `python/Code_test_DoAnThiGiacMayTinh.py` (MediaPipe Face Detection) | 🔴 Cao | Người lạ hoặc một tấm ảnh trước camera cũng mở được cửa (xem mục 7) | Chỉ dùng làm mô hình; muốn dùng thật cần nhận diện danh tính + liveness + xác thực thứ hai (PIN/thẻ) |
+| 2 | Lệnh Serial `'o'`/`'c'` không xác thực | Python/LabVIEW ⇄ firmware `Test_ToanBo`, `He_Thong_Cua_V3`… | 🔴 Cao | Ai cắm được cáp USB vào ESP32 (hoặc mở được cổng COM trên máy) gửi `o` là mở cửa | Đặt ESP32 và cáp trong hộp khoá; thêm mã xác thực/HMAC vào khung lệnh |
+| 3 | Không có trạng thái an toàn khi mất điện/mất kết nối | firmware cửa chính, garage, cửa bí mật | 🟠 Trung bình | Mất nguồn giữa chừng → cửa dừng ở vị trí bất kỳ; không có cảnh báo về máy tính | Thêm cảm biến vị trí cửa, quy định trạng thái an toàn (fail-secure/fail-safe) và báo lỗi ngược về máy tính |
+| 4 | Cảnh báo gas/cháy chỉ dựa trên ngưỡng ADC thô | `Test_ToanBo` (MQ-2 ngưỡng 1500) | 🟠 Trung bình | Báo động trễ hoặc báo sai; không phải thiết bị báo cháy đạt chuẩn | Dùng đầu báo khói/gas thương mại cho an toàn thật; mô hình chỉ để học |
+| 5 | Cổng `COM3` viết cứng, MediaPipe ghim bản cũ | `python/…`, `python/requirements.txt` (`mediapipe==0.10.14`) | 🟡 Thấp | Mở nhầm thiết bị khác; bản MediaPipe cũ không còn được vá lỗi | Cho chọn cổng khi chạy; chuyển sang MediaPipe Tasks API |
+
+### ✅ Checklist trước khi chạy
+
+- [ ] Đây là **mô hình học tập** — không lắp vào cửa nhà thật.
+- [ ] Sửa `SERIAL_PORT` đúng cổng ESP32.
+- [ ] Tách nguồn servo/motor, có cầu chì; kiểm tra chân strapping GPIO12 trước khi cấp nguồn.
 
 ---
 *Đồ án môn Thị giác máy tính – ESP32 · Python (OpenCV, MediaPipe) · LabVIEW (NI Vision Acquisition, VISA).*
