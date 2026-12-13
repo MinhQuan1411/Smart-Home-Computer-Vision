@@ -14,34 +14,46 @@
 
 ## 👥 Sinh viên thực hiện
 
-| STT | Họ và tên |
-|:-:|---|
-| 1 | Lại Đỗ Minh Quân |
-| 2 | Nguyễn Vũ Thanh |
-| 3 | Hồ Ấn Triệu |
-| 4 | Nguyễn Thị Thủy Tiên |
+| STT | Họ và tên | GitHub |
+|:-:|---|---|
+| 1 | Lại Đỗ Minh Quân | [@MinhQuan1411](https://github.com/MinhQuan1411) |
+| 2 | Nguyễn Vũ Thanh | [@JustStarbon112](https://github.com/JustStarbon112) |
+| 3 | Hồ Ấn Triệu | [@HoAnTrieu](https://github.com/HoAnTrieu) |
+| 4 | Nguyễn Thị Thủy Tiên | [@ohgum998-max](https://github.com/ohgum998-max) |
 
 ## 1. Kiến trúc hệ thống
 
+```mermaid
+flowchart TB
+    subgraph PC["💻 MÁY TÍNH (Windows)"]
+        W["📷 Webcam"] --> PYF["🐍 Python · OpenCV + MediaPipe Face Detection<br/>phát hiện mặt → mở cửa, giữ 10 s → đóng"]
+        C2["📷 Camera"] --> LVI["🧩 LabVIEW · IMAQdx Grab<br/>nút cửa / quạt · hiển thị nhiệt độ / gas"]
+    end
+    subgraph ESP["🎛️ ESP32"]
+        D1["🚪 Cửa chính: servo 180°<br/>38° ↔ 135° · quay mượt 1°/20 ms"]
+        D2["🚗 Cửa garage<br/>motor DC + L298N (chạy theo thời gian)"]
+        D3["🕵️ Cửa bí mật<br/>servo 360° + 2 công tắc hành trình"]
+        US["📏 2 × siêu âm<br/>TRIG qua PCF8574 0x20 · ECHO vào GPIO<br/>máy trạng thái tự mở / đóng"]
+        ENV["🌡️ DHT11/22 · MQ-2 · cảm biến lửa<br/>→ quạt 12 V · buzzer · quạt RF300"]
+    end
+    PYF -->|"'o' / 'c' · UART 115200"| ESP
+    LVI -->|"lệnh · UART 9600"| ESP
+    ESP -->|"CSV · UART 9600"| LVI
+
+    classDef input fill:#E3F2FD,stroke:#1E88E5,stroke-width:2px,color:#0D47A1
+    classDef ctrl fill:#E8F5E9,stroke:#43A047,stroke-width:2px,color:#1B5E20
+    classDef comm fill:#FFF8E1,stroke:#F9A825,stroke-width:2px,color:#E65100
+    classDef proc fill:#EDE7F6,stroke:#5E35B1,stroke-width:2px,color:#311B92
+    classDef store fill:#E0F7FA,stroke:#00ACC1,stroke-width:2px,color:#006064
+    classDef out fill:#FFEBEE,stroke:#E53935,stroke-width:2px,color:#B71C1C
+    class W,C2,US input
+    class PYF,LVI proc
+    class D1,D2,D3,ENV out
+    style PC fill:#F8FAFC,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:5 3,color:#334155
+    style ESP fill:#F8FAFC,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:5 3,color:#334155
 ```
- ┌──────────────── MÁY TÍNH (Windows) ────────────────┐
- │                                                     │
- │  Webcam ─► Python (OpenCV + MediaPipe Face Det.)    │      'o' / 'c'
- │            phát hiện mặt → mở cửa, giữ 10 s → đóng  │ ─────────────────┐
- │                                                     │  UART 115200     │
- │  Camera ─► LabVIEW (IMAQdx Grab) – giao diện        │                  │
- │            nút cửa/quạt, hiển thị nhiệt độ/gas      │ ◄──── CSV ────┐  │
- │                                                     │  UART 9600    │  │
- └─────────────────────────────────────────────────────┘ ─── lệnh ──┐ │  │
-                                                                    ▼ │  ▼
- ┌──────────────────────────── ESP32 ──────────────────────────────────────────┐
- │  Cửa chính: servo 180° (38° ↔ 135°, quay mượt từng 1°/20 ms)                  │
- │  Cửa garage: motor DC + L298N (chạy theo thời gian)                           │
- │  Cửa bí mật: servo 360° + 2 công tắc hành trình                               │
- │  2 × siêu âm (TRIG qua PCF8574 0x20, ECHO vào GPIO) → máy trạng thái tự mở/đóng │
- │  DHT11/22, MQ-2, cảm biến lửa → quạt 12 V, buzzer, quạt RF300                 │
- └──────────────────────────────────────────────────────────────────────────────┘
-```
+
+<sub>🟦 Đầu vào / cảm biến · 🟩 Vi điều khiển / bộ điều khiển · 🟨 Truyền thông · 🟪 Xử lý / AI · 🩵 Lưu trữ / Cloud · 🟥 Đầu ra / cơ cấu chấp hành</sub>
 
 ## 2. Cấu trúc thư mục
 
